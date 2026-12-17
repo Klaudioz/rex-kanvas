@@ -48,6 +48,17 @@ test("tasks that wait show what they wait for", () => {
   assert.ok(!lines.some((l) => l.includes("Set aside: Set aside")));
 });
 
+test("the reason a task needs you is shown in full, on a few lines", () => {
+  const long = { title: "d", groups: [], tasks: [{ id: "A-01", title: "x", state: "proposed",
+    notes: [{ text: "Set aside: Still not approved after 3 attempts. The reviewer says the retries can hang forever after a crash. Approve it to try again." }] }] };
+  const lines = P.layout({ board: long, name: "d" }, 30).map(([t]) => strip(t));
+  const at = lines.findIndex((l) => l.includes("A-01"));
+  const below = lines.slice(at + 1, at + 7).join(" ");
+  assert.match(below, /after a crash/);
+  assert.match(below, /Approve it in Kanvas to try again/);
+  assert.doesNotMatch(below, /Approve it to try again/);
+});
+
 test("the T3 link is the newest link that is not GitHub", () => {
   assert.equal(P.t3Link(board.tasks[2]), "http://127.0.0.1:13773/env/t");
   assert.equal(P.t3Link(board.tasks[0]), null);

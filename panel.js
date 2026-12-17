@@ -18,6 +18,8 @@ const POLL = 3000;
 // The mark of a task in progress turns, a frame every SPIN ms, while one is shown.
 const SPIN = 150;
 const SPINNER = ["◐", "◓", "◑", "◒"];
+// Lines of a reason shown under a task that needs you.
+const WHY = 6;
 
 // ── Board ───────────────────────────────────────────────────────────────────
 
@@ -127,7 +129,14 @@ function layout(state, cols) {
       const text = `${id} ${fit(r.title, cols - 10)}`;
       const shown = key === state.selected ? invert(text) : text;
       add(`${mark} ${link(`${KANVAS}/${state.name}/#${r.id}`, shown)}`, key);
-      if (sec.why) add(dim(`  ${fit(r.why.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"), cols - 2)}`));
+      if (sec.why) {
+        // The whole reason, on up to WHY lines: it says what to decide.
+        const why = r.why.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s*Approve it to try again\.?$/, "").replace(/^Set aside:\s*/, "");
+        const lines = wrapText(why, cols - 2);
+        for (const line of lines.slice(0, WHY)) add(dim(`  ${fit(line, cols - 2)}`));
+        if (lines.length > WHY) add(dim(`  ${fit("… press ⏎ to read it all", cols - 2)}`));
+        if (r.state === "aside") add(dim(`  ${fit("Approve it in Kanvas to try again", cols - 2)}`));
+      }
       else if (["todo", "blocked", "proposed"].includes(r.state)) {
         for (const d of r.waits.slice(0, 2)) add(dim(`    ← ${fit(`${d.id} ${d.title}`, cols - 6)}`));
         if (r.waits.length > 2) add(dim(`    ← ${r.waits.length - 2} more`));
