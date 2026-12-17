@@ -15,6 +15,9 @@ const REX = process.env.REX_KANVAS_REX || "rex";
 const SELF = process.env.REX_BLOCK || null;
 const KANVAS = (process.env.REX_KANVAS_URL || "http://127.0.0.1:18765").replace(/\/+$/, "");
 const POLL = 3000;
+// The mark of a task in progress turns, a frame every SPIN ms, while one is shown.
+const SPIN = 150;
+const SPINNER = ["◐", "◓", "◑", "◒"];
 
 // ── Board ───────────────────────────────────────────────────────────────────
 
@@ -100,7 +103,8 @@ function fit(text, max) {
   return max <= 0 ? "" : chars.length <= max ? chars.join("") : chars.slice(0, Math.max(0, max - 1)).join("") + "…";
 }
 
-// The panel's lines for a width. Each row is [text, task id or null].
+// The panel's lines for a width. Each line is [text, key or null]: a task can be listed
+// twice, under Working now and in its group, so a key names one line of it.
 function layout(state, cols) {
   const lines = [];
   const add = (text, id = null) => lines.push([text, id]);
@@ -109,20 +113,22 @@ function layout(state, cols) {
   const b = state.board, c = counts(b);
   add(bold(fit(b.title || state.name, cols)));
   add(dim(fit(["doing", "review", "todo", "blocked", "proposed", "done"].filter((s) => c[s]).map((s) => `${MARK[s]} ${c[s]}`).join("  "), cols)));
-  for (const sec of sections(b)) {
+  sections(b).forEach((sec, at) => {
     const head = sec.total ? `${sec.title} ${sec.done}/${sec.total}` : sec.title;
-    if (!sec.rows.length) { add(COLOR.done(fit(`✓ ${head}`, cols))); continue; }
+    if (!sec.rows.length) return add(COLOR.done(fit(`✓ ${head}`, cols)));
     add("");
     add(bold(fit(head, cols)));
     for (const r of sec.rows) {
-      const mark = COLOR[r.state](MARK[r.state]);
+      const key = `${at}:${r.id}`;
+      const spin = r.state === "doing" ? SPINNER[(state.frame || 0) % SPINNER.length] : MARK[r.state];
+      const mark = COLOR[r.state](spin);
       const id = fit(r.id, 7).padEnd(7);
       const text = `${id} ${fit(r.title, cols - 10)}`;
-      const shown = r.id === state.selected ? invert(text) : text;
-      add(`${mark} ${link(`${KANVAS}/${state.name}/#${r.id}`, shown)}`, r.id);
-      if (sec.why) add(dim(`  ${fit(LABEL[r.state] + ": " + r.why.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"), cols - 2)}`), r.id);
+      const shown = key === state.selected ? invert(text) : text;
+      add(`${mark} ${link(`${KANVAS}/${state.name}/#${r.id}`, shown)}`, key);
+      if (sec.why) add(dim(`  ${fit(LABEL[r.state] + ": " + r.why.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"), cols - 2)}`));
     }
-  }
+  });
   add("");
   add(dim(fit(cols >= 44 ? "↑↓ select · ⏎ open · t T3 · o board · q quit" : "↑↓ ⏎ open · t T3 · o board", cols)));
   return lines;
@@ -220,13 +226,16 @@ async function refresh() {
 }
 
 function selectable() {
-  return [...new Set(layout(state, process.stdout.columns || 40).map(([, id]) => id).filter(Boolean))];
+  return layout(state, process.stdout.columns || 40).map(([, key]) => key).filter(Boolean);
 }
+
+// The task of a selected line.
+const taskId = (key) => (key ? key.slice(key.indexOf(":") + 1) : null);
 
 function draw() {
   const cols = Math.max(10, (process.stdout.columns || 40) - 1), rows = process.stdout.rows || 24;
   const lines = layout(state, cols);
-  const at = lines.findIndex(([, id]) => id && id === state.selected);
+  const at = lines.findIndex(([, key]) => key && key === state.selected);
   if (at >= 0 && at < state.scroll) state.scroll = at;
   if (at >= rows) state.scroll = Math.max(state.scroll, at - rows + 2);
   state.scroll = Math.min(state.scroll, Math.max(0, lines.length - rows));
@@ -240,10 +249,10 @@ function onKey(key) {
   if (key === "q" || key === "\x03") return quit();
   if (key === "\x1b[A" || key === "k") state.selected = ids[Math.max(0, i - 1)] ?? ids[0];
   else if (key === "\x1b[B" || key === "j") state.selected = ids[Math.min(ids.length - 1, i + 1)] ?? ids[0];
-  else if (key === "\r" && state.selected) openUrl(`${KANVAS}/${state.name}/#${state.selected}`);
+  else if (key === "\r" && state.selected) openUrl(`${KANVAS}/${state.name}/#${taskId(state.selected)}`);
   else if (key === "o" && state.name) openUrl(`${KANVAS}/${state.name}/`);
   else if (key === "t" && state.selected) {
-    const task = (state.board?.tasks || []).find((x) => x.id === state.selected);
+    const task = (state.board?.tasks || []).find((x) => x.id === taskId(state.selected));
     const url = task && t3Link(task);
     if (url) openUrl(url);
   } else if (key === "r") { state.etag = null; return refresh(); }
@@ -269,7 +278,12 @@ function main() {
   draw();
   refresh();
   setInterval(refresh, POLL);
+  setInterval(() => {
+    if (!(state.board?.tasks || []).some((t) => t.state === "doing")) return;
+    state.frame = (state.frame || 0) + 1;
+    draw();
+  }, SPIN);
 }
 
 if (require.main === module) main();
-module.exports = { repoName, pickBoard, stateOf, sections, layout, t3Link, KANVAS };
+module.exports = { repoName, pickBoard, stateOf, sections, layout, t3Link, taskId, SPINNER, KANVAS };

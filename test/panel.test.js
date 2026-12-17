@@ -46,9 +46,25 @@ test("the T3 link is the newest link that is not GitHub", () => {
   assert.equal(P.t3Link(board.tasks[0]), null);
 });
 
+test("a task listed twice is selected on one line only", () => {
+  const lines = P.layout({ board, name: "demo", selected: "1:QA-03" }, 60);
+  const keys = lines.map(([, k]) => k).filter(Boolean);
+  assert.equal(keys.filter((k) => P.taskId(k) === "QA-03").length, 2);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.equal(lines.filter(([t]) => t.includes("\x1b[7m")).length, 1);
+  assert.equal(P.taskId("1:QA-03"), "QA-03");
+});
+
+test("the mark of a task in progress turns", () => {
+  const marks = [0, 1, 2].map((frame) => strip(P.layout({ board, name: "demo", frame }, 60).find(([t]) => strip(t).includes("QA-03"))[0])[0]);
+  assert.deepEqual(marks, P.SPINNER.slice(0, 3));
+  const todo = strip(P.layout({ board, name: "demo", frame: 1 }, 60).find(([t]) => strip(t).includes("QA-04"))[0]);
+  assert.equal(todo[0], "⊘");
+});
+
 test("every line fits the panel, however narrow", () => {
   for (const cols of [12, 30, 80]) {
-    const lines = P.layout({ board, name: "demo", selected: "QA-03" }, cols);
+    const lines = P.layout({ board, name: "demo", selected: "1:QA-03" }, cols);
     for (const [text] of lines) assert.ok([...strip(text)].length <= cols, `${cols}: ${strip(text)}`);
   }
   const err = P.layout({ error: "Can't reach Kanvas at http://x: ECONNREFUSED" }, 20);

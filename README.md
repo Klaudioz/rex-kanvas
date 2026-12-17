@@ -77,7 +77,7 @@ Task IDs are links too: Cmd-click one to open it.
 | `◆` | Review: waits for you |
 | `?` | the agent asked a question |
 | `↩` | set aside, with the reason |
-| `●` | doing |
+| `◐` | doing, turning while an agent works |
 | `○` | to do |
 | `⊘` | blocked by a dependency |
 | `◌` | proposed |
