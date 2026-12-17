@@ -135,7 +135,7 @@ function layout(state, cols) {
     }
   });
   add("");
-  add(dim(fit(cols >= 50 ? "↑↓ select · ⏎ open · t T3 · o board · g graph · q quit" : "⏎ open · t T3 · o board · g graph", cols)));
+  add(dim(fit(cols >= 50 ? "↑↓ select · ⏎ open · t T3 · o board · q quit" : "⏎ open · t T3 · o board", cols)));
   return lines;
 }
 
@@ -260,29 +260,8 @@ function onKey(key) {
     const task = (state.board?.tasks || []).find((x) => x.id === taskId(state.selected));
     const url = task && t3Link(task);
     if (url) openUrl(url);
-  } else if (key === "g" && state.name) { toggleGraph(); }
-  else if (key === "r") { state.etag = null; return refresh(); }
+  } else if (key === "r") { state.etag = null; return refresh(); }
   draw();
-}
-
-const GRAPH = "rex-kanvas-graph";
-
-// Open the dependency graph in a wide pane below the pane the panel follows, or close it.
-async function toggleGraph() {
-  const view = await rexApi("session.view");
-  const me = (view?.windows ?? []).find((w) => blocksOf(w).some((b) => b.block_id === SELF));
-  if (!me) return;
-  const open = blocksOf(me).filter((b) => b.label === GRAPH);
-  if (open.length) {
-    for (const b of open) await rexApi("block.close", { block_id: b.block_id });
-    return;
-  }
-  const anchor = target && blocksOf(me).some((b) => b.block_id === target) ? target : SELF;
-  await rexApi("session.new_split", {
-    anchor_id: anchor, direction: "vertical", side: "after", ratio: 0.45, focus: false,
-    layout: { block: { flavor: "com.superlogical.terminal.shell", label: GRAPH,
-      options: { command: [process.execPath, path.join(__dirname, "graph.js"), "--board", state.name], cwd } } },
-  });
 }
 
 function quit() {

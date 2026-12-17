@@ -15,5 +15,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check panel.js && node --check graph.js && node --check mermaid.js
-      - run: node --test test/panel.test.js test/mermaid.test.js
+      - run: node --check panel.js
+      - run: node --test test/panel.test.js
