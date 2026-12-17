@@ -55,7 +55,7 @@ test("the reason a task needs you is shown in full, on a few lines", () => {
   const at = lines.findIndex((l) => l.includes("A-01"));
   const below = lines.slice(at + 1, at + 7).join(" ");
   assert.match(below, /after a crash/);
-  assert.match(below, /Approve it in Kanvas to try again/);
+  assert.match(below, /Approve in Kanvas to retry/);
   assert.doesNotMatch(below, /Approve it to try again/);
 });
 

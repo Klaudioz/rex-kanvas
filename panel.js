@@ -135,7 +135,7 @@ function layout(state, cols) {
         const lines = wrapText(why, cols - 2);
         for (const line of lines.slice(0, WHY)) add(dim(`  ${fit(line, cols - 2)}`));
         if (lines.length > WHY) add(dim(`  ${fit("… press ⏎ to read it all", cols - 2)}`));
-        if (r.state === "aside") add(dim(`  ${fit("Approve it in Kanvas to try again", cols - 2)}`));
+        if (r.state === "aside") add(dim(`  ${fit("Approve in Kanvas to retry", cols - 2)}`));
       }
       else if (["todo", "blocked", "proposed"].includes(r.state)) {
         for (const d of r.waits.slice(0, 2)) add(dim(`    ← ${fit(`${d.id} ${d.title}`, cols - 6)}`));
