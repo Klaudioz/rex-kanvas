@@ -41,6 +41,13 @@ test("what needs you comes first, then what runs, then each group", () => {
   assert.equal(s.find((x) => x.title === "Quality").done, 1);
 });
 
+test("tasks that wait show what they wait for", () => {
+  const lines = P.layout({ board, name: "demo" }, 60).map(([t]) => strip(t));
+  const at = lines.findIndex((l) => l.includes("QA-04"));
+  assert.match(lines[at + 1], /← QA-03 Working/);
+  assert.ok(!lines.some((l) => l.includes("Set aside: Set aside")));
+});
+
 test("the T3 link is the newest link that is not GitHub", () => {
   assert.equal(P.t3Link(board.tasks[2]), "http://127.0.0.1:13773/env/t");
   assert.equal(P.t3Link(board.tasks[0]), null);

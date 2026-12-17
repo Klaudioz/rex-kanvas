@@ -17,11 +17,14 @@ Working now
 Operations 0/3
 ○ OP-01   Build a demo dataset
 ⊘ OP-03   Test the state API
+    ← OP-01 Build a demo dataset
 
-↑↓ ⏎ open · t T3 · o board
+⏎ open · t T3 · o board · g graph
 ```
 
 What needs you comes first: tasks in Review, open questions and tasks that were set aside. Then what agents are working on, then each group, with finished groups folded into one line. The panel follows the pane you were last in, so it switches boards when you change projects, and it refreshes every 3 seconds.
+
+A task that waits shows what it waits for, under it. Press `g` for the whole dependency graph: the board drawn with Mermaid, each group a box, each task colored by its state, and an arrow from each task to the ones that wait for it. It opens in a wide pane below, redraws when the board changes, and picks the layout that comes out largest in the pane. Zoom the pane to see it full size.
 
 It only shows the board. Approve, review and mark tasks done in Kanvas.
 
@@ -29,6 +32,7 @@ It only shows the board. Approve, review and mark tasks done in Kanvas.
 
 - Rex, with a Kanvas board served by `kanvas serve` (any project, with or without agents).
 - Node 20 or later.
+- For the graph: the [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli) (`mmdc`) and a terminal with the Kitty graphics protocol, which Rex has. `mmdc` uses the newest browser Puppeteer downloaded, or Google Chrome. Set `REX_KANVAS_BROWSER` to use another, and `REX_KANVAS_MMDC` if `mmdc` isn't on the `PATH`.
 
 ## Install
 
@@ -65,6 +69,7 @@ Names are compared without case. When none matches, the panel lists the open boa
 | `Enter` | open the task in Kanvas |
 | `t` | open the task's T3 Code thread, when its notes link to one ([t3-kanvas](https://github.com/Klaudioz/t3-kanvas) adds those) |
 | `o` | open the whole board |
+| `g` | show or hide the dependency graph |
 | `r` | refresh now |
 | `q` | close the panel |
 
@@ -81,12 +86,13 @@ Task IDs are links too: Cmd-click one to open it.
 | `○` | to do |
 | `⊘` | blocked by a dependency |
 | `◌` | proposed |
+| `← ID` | waits for that task |
 | `✓` | done |
 
 ## Development
 
 ```sh
-node --test test/panel.test.js
+node --test test/panel.test.js test/mermaid.test.js
 ```
 
 `panel.js` exports its pure functions, so the tests need neither Rex nor Kanvas.
