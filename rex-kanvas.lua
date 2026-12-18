@@ -110,6 +110,13 @@ local function toggle(ctx)
   if closed > 0 then return { closed = closed } end
 
   local command = panel_command()
+  -- The Kanvas address: REX_KANVAS_URL set in init.lua before loading this file, or in the
+  -- environment. panel.js uses http://127.0.0.1:18765 without one.
+  local url = rawget(_G, "REX_KANVAS_URL") or os.getenv("REX_KANVAS_URL")
+  if type(url) == "string" and url:match("^https?://[^%s]+$") then
+    table.insert(command, "--url")
+    table.insert(command, url)
+  end
   table.insert(command, "--target")
   table.insert(command, ctx.block_id)
   local cwd = cwd_of(ctx.session_id, ctx.block_id)

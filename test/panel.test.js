@@ -5,6 +5,12 @@ const P = require("../panel.js");
 
 const strip = (s) => s.replace(/\x1b\]8;;[^\x1b]*\x1b\\/g, "").replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
 
+test("the Kanvas address comes from --url, then the environment, then the default", () => {
+  assert.equal(P.kanvasUrl(["--url", "http://box.ts.net:8765/", "--cwd", "/x"], {}), "http://box.ts.net:8765");
+  assert.equal(P.kanvasUrl([], { REX_KANVAS_URL: "http://a:1" }), "http://a:1");
+  assert.equal(P.kanvasUrl([], {}), "http://127.0.0.1:18765");
+});
+
 test("repository names come from any remote form", () => {
   assert.equal(P.repoName("git@github.com:me/shop.git"), "shop");
   assert.equal(P.repoName("https://github.com/Klaudioz/t3-kanvas"), "t3-kanvas");

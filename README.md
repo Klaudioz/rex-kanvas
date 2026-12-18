@@ -48,7 +48,14 @@ rex.bind("cmd+shift+k", "kanvas_panel")
 
 Press the key in a pane inside a project to show or hide the panel. **Kanvas Board Panel** is also in Rex's command palette.
 
-Kanvas is read at `http://127.0.0.1:18765`. Set `REX_KANVAS_URL` in the environment Rex starts programs with to use another address, such as Kanvas's default `http://127.0.0.1:8765`.
+Kanvas is read at `http://127.0.0.1:18765`. To use another address, such as Kanvas's default `http://127.0.0.1:8765` or a board served over Tailscale, set it in `init.lua` before loading the file:
+
+```lua
+REX_KANVAS_URL = "http://my-server.my-tailnet.ts.net:8765"
+dofile(os.getenv("HOME") .. "/projects/rex-kanvas/rex-kanvas.lua")
+```
+
+`REX_KANVAS_URL` in Rex's environment works too.
 
 ## Which board
 

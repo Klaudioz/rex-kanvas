@@ -13,7 +13,13 @@ const path = require("node:path");
 
 const REX = process.env.REX_KANVAS_REX || "rex";
 const SELF = process.env.REX_BLOCK || null;
-const KANVAS = (process.env.REX_KANVAS_URL || "http://127.0.0.1:18765").replace(/\/+$/, "");
+// The Kanvas address: --url, which rex-kanvas.lua passes, else REX_KANVAS_URL, else the default.
+function kanvasUrl(argv, env) {
+  const i = argv.indexOf("--url");
+  const url = (i >= 0 && argv[i + 1]) || env.REX_KANVAS_URL || "http://127.0.0.1:18765";
+  return url.replace(/\/+$/, "");
+}
+const KANVAS = kanvasUrl(process.argv.slice(2), process.env);
 const POLL = 3000;
 // The mark of a task in progress turns, a frame every SPIN ms, while one is shown.
 const SPIN = 150;
@@ -300,4 +306,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { repoName, pickBoard, stateOf, sections, layout, t3Link, taskId, SPINNER, KANVAS };
+module.exports = { kanvasUrl, repoName, pickBoard, stateOf, sections, layout, t3Link, taskId, SPINNER, KANVAS };
